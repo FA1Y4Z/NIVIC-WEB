@@ -105,7 +105,12 @@
         <label class="sr-only" for="loginEmail">E-mail</label>
         <input id="loginEmail" type="email" placeholder="E-mail" autocomplete="email" required>
         <label class="sr-only" for="loginPass">Senha</label>
-        <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password" required>
+        <div class="password-field">
+          <input id="loginPass" type="password" placeholder="Senha" autocomplete="current-password" required>
+          <button class="password-toggle" type="button" data-password-toggle data-target="loginPass" aria-label="Mostrar senha" aria-controls="loginPass" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
         <p class="error" id="loginError" role="alert" aria-live="polite"></p>
         <button class="primary" type="submit">Entrar na minha conta</button>
       </form>
@@ -115,9 +120,19 @@
         <label class="sr-only" for="regEmail">E-mail</label>
         <input id="regEmail" type="email" placeholder="E-mail" autocomplete="email" required>
         <label class="sr-only" for="regPass">Senha</label>
-        <input id="regPass" type="password" placeholder="Senha (mínimo 8 caracteres)" minlength="8" maxlength="72" autocomplete="new-password" required>
+        <div class="password-field">
+          <input id="regPass" type="password" placeholder="Senha (mínimo 8 caracteres)" minlength="8" maxlength="72" autocomplete="new-password" required>
+          <button class="password-toggle" type="button" data-password-toggle data-target="regPass" aria-label="Mostrar senha" aria-controls="regPass" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
         <label class="sr-only" for="regConfirm">Confirmar senha</label>
-        <input id="regConfirm" type="password" placeholder="Confirmar senha" minlength="8" maxlength="72" autocomplete="new-password" required>
+        <div class="password-field">
+          <input id="regConfirm" type="password" placeholder="Confirmar senha" minlength="8" maxlength="72" autocomplete="new-password" required>
+          <button class="password-toggle" type="button" data-password-toggle data-target="regConfirm" aria-label="Mostrar senha" aria-controls="regConfirm" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
         <label class="legal-consent"><input type="checkbox" id="acceptTerms" required> Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</label>
         <p class="error" id="regError" role="alert" aria-live="polite"></p>
         <button class="primary" type="submit">Criar minha conta</button>
