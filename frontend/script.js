@@ -212,6 +212,29 @@ $('#heroRegister').addEventListener('click', () => auth('register'));
 $('#bottomRegister').addEventListener('click', () => auth('register'));
 $('#backToSite').addEventListener('click', showLanding);
 
+const passwordEyeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+const passwordEyeOffIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 3 18 18"></path><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3 3.8"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>';
+
+$('#auth').addEventListener('click', (event) => {
+    const toggle = event.target.closest('[data-password-toggle]');
+
+    if (!toggle) return;
+
+    const input = document.getElementById(toggle.dataset.target);
+
+    if (!input) return;
+
+    const showPassword = input.type === 'password';
+
+    input.type = showPassword ? 'text' : 'password';
+    toggle.setAttribute('aria-pressed', String(showPassword));
+    toggle.setAttribute(
+        'aria-label',
+        showPassword ? 'Ocultar senha' : 'Mostrar senha'
+    );
+    toggle.innerHTML = showPassword ? passwordEyeOffIcon : passwordEyeIcon;
+});
+
 $('#authBrand').addEventListener('click', (event) => {
     event.preventDefault();
     showLanding();
