@@ -1,203 +1,280 @@
-# NIVIC
+# ◈ NIVIC — Sistema de Gerenciamento Financeiro Pessoal
 
-> Controle financeiro pessoal, simples e centralizado.
+> Organize suas receitas, acompanhe suas despesas e transforme seus objetivos financeiros em metas.
 
-O **NIVIC** é uma aplicação web para organizar receitas, despesas e metas financeiras. Cada usuário tem sua própria conta e enxerga apenas os seus dados.
+O **NIVIC** é uma aplicação web de gerenciamento financeiro pessoal desenvolvida para auxiliar usuários no controle de suas movimentações financeiras. O sistema permite registrar receitas, despesas e metas, oferecendo uma visão centralizada das informações financeiras.
 
-Projeto escolar desenvolvido por **Nicolas** e **Victor**.
+## 📌 Sobre o projeto
 
-## Funcionalidades
+O projeto foi desenvolvido como parte do Projeto Final Interdisciplinar do curso Técnico em Desenvolvimento de Sistemas, integrando conhecimentos de Programação Web e Banco de Dados.
 
-- Cadastro e login com senha protegida (BCrypt) e autenticação via JWT
-- Receitas e despesas: criar, listar, editar e excluir
-- Metas financeiras com barra de progresso e prazo
-- Dashboard com saldo, totais e movimentações recentes
-- Busca rápida nos lançamentos
-- Páginas de Termos de Uso e Política de Privacidade
+A aplicação utiliza uma arquitetura composta por três camadas principais:
 
-## Tecnologias
+- **Front-end:** interface responsável pela interação com o usuário.
+- **Back-end:** API responsável pelo processamento das requisições e regras de negócio.
+- **Banco de dados:** armazenamento persistente das informações.
 
-| Camada | Tecnologias |
+## 🚀 Funcionalidades
+
+### Autenticação e usuários
+- Cadastro de usuários.
+- Login com autenticação JWT.
+- Gerenciamento de informações da conta.
+- Foto de perfil.
+
+### Receitas
+- Cadastro de receitas.
+- Consulta de registros.
+- Atualização de informações.
+- Exclusão de registros.
+- Classificação por tipo.
+
+### Despesas
+- Cadastro de despesas.
+- Consulta de registros.
+- Atualização de informações.
+- Exclusão de registros.
+- Classificação por categoria.
+
+### Metas financeiras
+- Criação de metas.
+- Definição de valores objetivos.
+- Acompanhamento do valor acumulado.
+- Definição de prazos.
+- Atualização e exclusão de metas.
+
+### Dashboard
+- Visualização do resumo financeiro.
+- Cálculo de saldo.
+- Acompanhamento de receitas e despesas.
+- Visualização de movimentações.
+- Acompanhamento das metas.
+
+## 🛠️ Tecnologias utilizadas
+
+| Tecnologia | Aplicação |
 |---|---|
-| Backend | Java 17, Spring Boot 3.5, Spring Security, JdbcTemplate, Bean Validation, JJWT, Maven |
-| Frontend | HTML5, CSS3 e JavaScript (sem frameworks) |
-| Banco de dados | MariaDB |
+| HTML5 | Estrutura das páginas |
+| CSS3 | Estilização e responsividade |
+| JavaScript | Interatividade e integração com a API |
+| Java 17 | Desenvolvimento do back-end |
+| Spring Boot 3.5.16 | Framework da API |
+| Maven | Gerenciamento de dependências |
+| PostgreSQL | Banco de dados relacional |
+| JDBC / JdbcTemplate | Comunicação com o banco |
+| JWT | Autenticação |
+| Git e GitHub | Versionamento |
+| Render | Hospedagem da aplicação |
 
-## Estrutura do projeto
+## 🗄️ Estrutura do banco de dados
+
+O banco de dados utiliza PostgreSQL e possui quatro tabelas principais:
+
+| Tabela | Finalidade |
+|---|---|
+| `usuarios` | Armazenamento dos dados dos usuários |
+| `receitas` | Registro das entradas financeiras |
+| `despesas` | Registro das saídas financeiras |
+| `metas` | Armazenamento dos objetivos financeiros |
+
+### Relacionamentos
+
+- `usuarios.id` → `receitas.usuario_id`
+- `usuarios.id` → `despesas.usuario_id`
+- `usuarios.id` → `metas.usuario_id`
+
+Os relacionamentos utilizam chaves primárias (PK) e chaves estrangeiras (FK), garantindo a associação dos registros aos respectivos usuários.
+
+O script de criação das tabelas está disponível em:
+
+`backend/banco.sql`
+
+## 🏗️ Arquitetura
+
+O funcionamento do NIVIC segue o seguinte fluxo:
+
+```text
+       USUÁRIO
+          |
+          v
+      FRONT-END
+   HTML / CSS / JS
+          |
+     Requisições HTTP
+          |
+          v
+       BACK-END
+   Java / Spring Boot
+          |
+     JDBC / SQL
+          |
+          v
+      POSTGRESQL
+          |
+     Persistência
+          |
+          v
+    Resposta da API
+          |
+          v
+      FRONT-END
+```
+
+O front-end envia requisições HTTP para a API. O back-end recebe os dados, realiza as validações necessárias e executa as operações no banco de dados. Em seguida, retorna uma resposta para a interface.
+
+## 📂 Organização do projeto
 
 ```text
 NIVIC-WEB/
+│
 ├── backend/
-│   ├── banco.sql                  # Criação do banco e das tabelas
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/nivic/
+│   │   │   │       ├── controller/
+│   │   │   │       ├── dto/
+│   │   │   │       ├── security/
+│   │   │   │       └── ...
+│   │   │   └── resources/
+│   │   └── test/
+│   │
+│   ├── banco.sql
 │   ├── pom.xml
-│   └── src/main/
-│       ├── java/com/nivic/
-│       │   ├── NivicApplication.java
-│       │   ├── controller/        # Rotas da API
-│       │   ├── dto/               # Objetos de entrada e validação
-│       │   ├── security/          # JWT, filtro de autenticação e CORS
-│       │   └── service/           # Regras de negócio (senha)
-│       └── resources/
-│           └── application.properties.example
-└── frontend/
-    ├── index.html
-    ├── script.js
-    ├── styles.css
-    ├── termos.html
-    └── privacidade.html
+│   └── Dockerfile
+│
+├── frontend/
+│   ├── index.html
+│   ├── styles.css
+│   ├── script.js
+│   ├── privacidade.html
+│   └── termos.html
+│
+└── README.md
 ```
 
-## Como executar
+*Estrutura ilustrativa dos principais diretórios e arquivos.*
 
-### Pré-requisitos
+## ⚙️ Requisitos para execução
 
-- Java JDK 17 ou superior
-- Apache Maven 3.9 ou superior
-- MariaDB
-- Git
-- Uma forma de servir o frontend (ex.: extensão **Live Server** do VS Code)
+Antes de executar o projeto, é necessário possuir:
+
+- Java JDK 17.
+- Apache Maven.
+- PostgreSQL.
+- Git.
+- Navegador atualizado.
+
+## 💻 Instalação e execução
 
 ### 1. Clonar o repositório
 
 ```bash
 git clone https://github.com/FA1Y4Z/NIVIC-WEB.git
+
 cd NIVIC-WEB
 ```
 
-### 2. Criar o banco de dados
+### 2. Configurar o banco de dados
 
-Crie o banco com suporte a acentos e rode o script de tabelas (ele pode ser executado mais de uma vez sem perder dados):
-
-```bash
-mariadb -u root -p -e "CREATE DATABASE IF NOT EXISTS nivic CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-mariadb -u root -p < backend/banco.sql
-```
-
-### 3. Configurar a aplicação
+Crie um banco de dados PostgreSQL e execute o script:
 
 ```bash
-cp backend/src/main/resources/application.properties.example \
-   backend/src/main/resources/application.properties
+psql -U postgres -d nivic -f backend/banco.sql
 ```
 
-O arquivo `application.properties` está no `.gitignore` e **não deve ser enviado ao GitHub**.
+O script cria as tabelas necessárias caso ainda não existam.
 
-Defina as variáveis de ambiente no mesmo terminal em que vai iniciar o backend:
+### 3. Configurar as variáveis de ambiente
 
-| Variável | Descrição |
-|---|---|
-| `DB_USERNAME` | Usuário do MariaDB |
-| `DB_PASSWORD` | Senha do MariaDB |
-| `JWT_SECRET` | Chave de assinatura dos tokens. **Mínimo de 32 caracteres.** Sem ela, a aplicação não inicia. |
-
-Linux / macOS:
+Configure as credenciais de conexão com o banco:
 
 ```bash
-export DB_USERNAME=root
-export DB_PASSWORD=sua_senha
-export JWT_SECRET=$(openssl rand -base64 48)
+export DB_URL="jdbc:postgresql://localhost:5432/nivic"
+export DB_USERNAME="postgres"
+export DB_PASSWORD="SUA_SENHA"
 ```
 
-Windows (PowerShell):
+Configure também as demais variáveis exigidas pelo projeto, incluindo a chave secreta JWT, conforme a configuração do back-end.
 
-```powershell
-$env:DB_USERNAME="root"
-$env:DB_PASSWORD="sua_senha"
-$env:JWT_SECRET="troque-por-uma-chave-longa-com-mais-de-32-caracteres"
-```
+Não compartilhe senhas, tokens ou chaves secretas no GitHub.
 
-> Com `openssl rand`, a chave muda a cada terminal e os tokens antigos deixam de valer. Para desenvolvimento, isso não é problema.
-
-### 4. Iniciar o backend
+### 4. Executar o back-end
 
 ```bash
 cd backend
-mvn spring-boot:run
+
+mvn clean package
+
+java -jar target/nivic-1.0.0.jar
 ```
 
-A API sobe em `http://localhost:8080`. Para conferir, acesse `http://localhost:8080/api`: deve aparecer **NIVIC API está funcionando!**
+A API será disponibilizada na porta 8080, conforme a configuração local.
 
-### 5. Abrir o frontend
+### 5. Executar o front-end
 
-Abra a pasta `frontend/` no VS Code, clique com o botão direito em `index.html` e escolha **Open with Live Server**. Ele abre em `http://127.0.0.1:5500`.
+O front-end pode ser servido por um servidor HTTP local, como a extensão Live Server do Visual Studio Code.
 
-> O backend só aceita requisições (CORS) de origens listadas em `backend/src/main/java/com/nivic/security/SecurityConfig.java`. Se você usar outro endereço ou porta, adicione-o à lista.
+A API local utiliza a porta 8080.
 
-## API
+## 🌐 Endereços da aplicação
 
-Todas as rotas `/api/**` exigem o cabeçalho `Authorization: Bearer <token>`, exceto as marcadas como públicas.
+- Front-end: https://nivic.onrender.com/
+- Back-end: https://nivic-web.onrender.com/
+- Repositório: https://github.com/FA1Y4Z/NIVIC-WEB
 
-| Método | Rota | Descrição | Acesso |
-|---|---|---|---|
-| GET | `/api` | Verifica se a API está no ar | Público |
-| POST | `/api/usuarios` | Cadastra um usuário | Público |
-| POST | `/api/auth/login` | Faz login e retorna o token | Público |
-| GET | `/api/usuarios/me` | Dados do usuário logado | Autenticado |
-| GET / POST | `/api/receitas` | Lista / cria receitas | Autenticado |
-| GET / PUT / DELETE | `/api/receitas/{id}` | Busca / edita / exclui uma receita | Autenticado |
-| GET / POST | `/api/despesas` | Lista / cria despesas | Autenticado |
-| GET / PUT / DELETE | `/api/despesas/{id}` | Busca / edita / exclui uma despesa | Autenticado |
-| GET / POST | `/api/metas` | Lista / cria metas | Autenticado |
-| GET / PUT / DELETE | `/api/metas/{id}` | Busca / edita / exclui uma meta | Autenticado |
+*Os endereços de hospedagem estão sujeitos à disponibilidade dos serviços.*
 
-### Exemplo de uso
+## 🔌 API REST
 
-Cadastro:
+A API disponibiliza endpoints para autenticação, usuários e gerenciamento financeiro.
 
-```bash
-curl -X POST http://localhost:8080/api/usuarios \
-  -H "Content-Type: application/json" \
-  -d '{"nome":"Maria Silva","email":"maria@email.com","senha":"minhasenha123"}'
-```
+| Método | Endpoint | Finalidade |
+|---|---|---|
+| POST | `/api/auth/login` | Autenticação |
+| POST | `/api/usuarios` | Cadastro de usuário |
+| GET | `/api/usuarios/me` | Consulta do usuário autenticado |
+| GET | `/api/receitas` | Listagem de receitas |
+| POST | `/api/receitas` | Cadastro de receita |
+| PUT | `/api/receitas/{id}` | Atualização de receita |
+| DELETE | `/api/receitas/{id}` | Exclusão de receita |
+| GET | `/api/despesas` | Listagem de despesas |
+| POST | `/api/despesas` | Cadastro de despesa |
+| PUT | `/api/despesas/{id}` | Atualização de despesa |
+| DELETE | `/api/despesas/{id}` | Exclusão de despesa |
+| GET | `/api/metas` | Listagem de metas |
+| POST | `/api/metas` | Cadastro de meta |
+| PUT | `/api/metas/{id}` | Atualização de meta |
+| DELETE | `/api/metas/{id}` | Exclusão de meta |
+| GET | `/api` | Verificação de funcionamento da API |
 
-Login (retorna o `token`):
+As operações de gerenciamento utilizam autenticação por token JWT.
 
-```bash
-curl -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"maria@email.com","senha":"minhasenha123"}'
-```
+## 🧪 Testes
 
-Criar uma despesa:
+Os testes devem verificar:
 
-```bash
-curl -X POST http://localhost:8080/api/despesas \
-  -H "Authorization: Bearer SEU_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"descricao":"Mercado","valor":89.90,"categoria":"Alimentação","data":"2026-11-24"}'
-```
+- Cadastro e autenticação de usuários.
+- Inserção de receitas, despesas e metas.
+- Consulta dos registros cadastrados.
+- Atualização dos dados.
+- Exclusão dos registros.
+- Validação dos campos obrigatórios.
+- Persistência das informações no PostgreSQL.
+- Isolamento dos registros entre usuários.
 
-### Regras de validação
+As operações podem ser verificadas utilizando Postman ou outra ferramenta de requisições HTTP, além da própria interface web.
 
-- **Senha:** de 8 a 72 caracteres
-- **Valores:** maiores que zero, com até 2 casas decimais
-- **Metas:** `valorObjetivo` maior que zero, `valorAtual` maior ou igual a zero e `dataLimite` obrigatória
-- **Token:** expira em 1 hora
+## 👥 Equipe
 
-## Segurança
+**Desenvolvimento:** equipe NIVIC.
 
-- Senhas armazenadas com hash BCrypt, nunca em texto puro
-- Consultas SQL parametrizadas (proteção contra SQL Injection)
-- Cada registro é filtrado pelo usuário do token: ninguém acessa dados de outra conta
-- Conteúdo dinâmico escapado no frontend (proteção contra XSS)
-- Credenciais e chaves lidas de variáveis de ambiente
+**Instituição:** ETEC.
 
-## Problemas comuns
+**Curso:** Técnico em Desenvolvimento de Sistemas.
 
-| Problema | O que verificar |
-|---|---|
-| A aplicação não inicia e reclama de `JWT_SECRET` | A variável precisa existir no mesmo terminal e ter 32 caracteres ou mais |
-| Erro de conexão com o MariaDB | Serviço ativo, banco `nivic` criado, usuário/senha corretos e porta `3306` |
-| Porta `8080` em uso | Encerre o outro processo ou altere `server.port` no `application.properties` |
-| O frontend não conecta à API (erro de CORS ou "não foi possível conectar") | Backend rodando e origem do frontend listada no `SecurityConfig` |
-| `mvn` não encontra o `pom.xml` | Execute os comandos dentro da pasta `backend/` |
-| Erro 401 após algum tempo | O token expirou; faça login novamente |
+**Disciplinas:** Programação Web II e Banco de Dados II.
 
-## Autores
+## 📄 Licença
 
-- **Nicolas**
-- **Victor**
-
-## Licença
-
-Projeto desenvolvido para fins educacionais.
+Projeto desenvolvido para fins educacionais, como parte das atividades do curso Técnico em Desenvolvimento de Sistemas.
