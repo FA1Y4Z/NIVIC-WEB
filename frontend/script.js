@@ -195,7 +195,7 @@ function enter(user) {
     $('#application').classList.remove('hide');
 
     $('#userName').textContent = name;
-    $('#avatar').textContent = name[0].toUpperCase();
+    renderAvatar();
 
     go('dashboard');
 }
@@ -234,6 +234,21 @@ $('#auth').addEventListener('click', (event) => {
     );
     toggle.innerHTML = showPassword ? passwordEyeOffIcon : passwordEyeIcon;
 });
+
+
+$('#homeBrand').addEventListener('click', () => go('dashboard'));
+
+function avatarMarkup(user, className = 'avatar-image') {
+    if (user?.foto_perfil) {
+        return '<img class="' + className + '" src="' + esc(user.foto_perfil) + '" alt="Foto de perfil">';
+    }
+    return esc(String(user?.nome || 'U').trim().charAt(0).toUpperCase() || 'U');
+}
+
+function renderAvatar() {
+    const avatar = $('#avatar');
+    if (avatar) avatar.innerHTML = avatarMarkup(me);
+}
 
 $('#authBrand').addEventListener('click', (event) => {
     event.preventDefault();
@@ -902,49 +917,113 @@ function goals() {
     `;
 }
 
+
 function account() {
     return `
         <div class="page-head">
-            <div>
-                <h2>Minha conta</h2>
-                <p>Informações do usuário autenticado.</p>
-            </div>
+            <div><h2>Minha conta</h2><p>Gerencie suas informações pessoais.</p></div>
         </div>
-
         <div class="profile-grid">
+            <section class="profile profile-photo-card">
+                <h3>Foto de perfil</h3>
+                <div class="profile-photo-preview" id="profilePhotoPreview">${avatarMarkup(me, 'profile-avatar-image')}</div>
+                <p class="muted">Escolha uma imagem para personalizar sua conta. Ela ficará salva no seu perfil.</p>
+                <input class="sr-only" type="file" id="profilePhotoInput" accept="image/png,image/jpeg,image/webp">
+                <div class="profile-photo-actions">
+                    <button class="primary" type="button" id="chooseProfilePhoto">Escolher foto</button>
+                    ${me.foto_perfil ? '<button class="secondary" type="button" id="removeProfilePhoto">Remover</button>' : ''}
+                </div>
+                <small class="muted">PNG, JPG ou WebP · máximo de 2 MB.</small>
+                <p class="error" id="profilePhotoError" role="alert" aria-live="polite"></p>
+            </section>
             <section class="profile">
                 <h3>Dados pessoais</h3>
-
-                <div class="field">
-                    <label for="accName">Nome completo</label>
-                    <input id="accName" value="${esc(me.nome)}" disabled>
-                </div>
-
-                <div class="field">
-                    <label for="accEmail">E-mail</label>
-                    <input id="accEmail" value="${esc(me.email)}" disabled>
-                </div>
-
-                <p class="muted">
-                    A edição dos dados pessoais ainda não está disponível.
-                </p>
+                <div class="field"><label for="accName">Nome completo</label><input id="accName" value="${esc(me.nome)}" disabled></div>
+                <div class="field"><label for="accEmail">E-mail</label><input id="accEmail" value="${esc(me.email)}" disabled></div>
+                <p class="muted">A edição dos dados pessoais ainda não está disponível.</p>
             </section>
-
             <section class="profile">
                 <h3>Segurança</h3>
-
-                <p class="muted">
-                    Sua conta utiliza autenticação JWT.
-                    O token é removido ao encerrar a sessão.
-                </p>
-
-                <button class="secondary" id="accountLogout" style="margin-top:16px">
-                    Encerrar sessão
-                </button>
+                <p class="muted">Sua conta utiliza autenticação JWT. O token é removido ao encerrar a sessão.</p>
+                <button class="secondary" id="accountLogout" style="margin-top:16px">Encerrar sessão</button>
             </section>
         </div>
     `;
 }
+
+document.addEventListener('click', async (event) => {
+    if (event.target.closest('#chooseProfilePhoto')) {
+        $('#profilePhotoInput')?.click();
+        return;
+    }
+
+    if (event.target.closest('#removeProfilePhoto')) {
+        const button = event.target.closest('#removeProfilePhoto');
+        button.disabled = true;
+        try {
+            await api('/api/usuarios/me/avatar', { method: 'DELETE' });
+            me.foto_perfil = null;
+            renderAvatar();
+            go('conta');
+            notify('Foto de perfil removida.');
+        } catch (error) {
+            const message = $('#profilePhotoError');
+            if (message) message.textContent = error.message;
+            button.disabled = false;
+        }
+    }
+});
+
+document.addEventListener('change', async (event) => {
+    if (event.target.id !== 'profilePhotoInput') return;
+
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const errorElement = $('#profilePhotoError');
+    errorElement.textContent = '';
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        errorElement.textContent = 'Formato inválido. Use PNG, JPG ou WebP.';
+        event.target.value = '';
+        return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+        errorElement.textContent = 'A imagem deve ter no máximo 2 MB.';
+        event.target.value = '';
+        return;
+    }
+
+    const button = $('#chooseProfilePhoto');
+    button.disabled = true;
+    button.textContent = 'Enviando...';
+
+    try {
+        const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Não foi possível ler a imagem.'));
+            reader.readAsDataURL(file);
+        });
+
+        const result = await api('/api/usuarios/me/avatar', {
+            method: 'POST',
+            body: JSON.stringify({ fotoPerfil: dataUrl })
+        });
+
+        me.foto_perfil = result.foto_perfil;
+        renderAvatar();
+        go('conta');
+        notify('Foto de perfil atualizada!');
+    } catch (error) {
+        errorElement.textContent = error.message;
+        button.disabled = false;
+        button.textContent = 'Escolher foto';
+    } finally {
+        event.target.value = '';
+    }
+});
 
 function openModal(type, item = null) {
     editing = {
