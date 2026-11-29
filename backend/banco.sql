@@ -45,3 +45,7 @@ CREATE TABLE IF NOT EXISTS metas (
     FOREIGN KEY (usuario_id)
         REFERENCES usuarios(id)
 );
+
+
+-- Foto de perfil do usuário (base64 em texto para compatibilidade com PostgreSQL e MariaDB).
+ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS foto_perfil TEXT;
