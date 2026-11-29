@@ -2172,3 +2172,53 @@ button:disabled {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+
+/* Navegação do dashboard e foto de perfil */
+.home-brand {
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 28px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.home-brand:hover { color: var(--primary); }
+.user #avatar { overflow: hidden; }
+.user #avatar .avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+.profile-photo-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+}
+.profile-photo-preview {
+    display: grid;
+    place-items: center;
+    width: 112px;
+    height: 112px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 38px;
+    font-weight: 800;
+}
+.profile-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.profile-photo-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.profile-photo-card > small { font-size: 10px; }
+.profile-photo-card .error { margin: 0; }
