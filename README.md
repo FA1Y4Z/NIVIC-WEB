@@ -1,280 +1,150 @@
-# ◈ NIVIC — Sistema de Gerenciamento Financeiro Pessoal
+# NIVIC — Sistema de Gerenciamento Financeiro Pessoal
 
-> Organize suas receitas, acompanhe suas despesas e transforme seus objetivos financeiros em metas.
+Aplicação web para organização de receitas, despesas e metas financeiras, desenvolvida como Projeto Final Interdisciplinar do curso Técnico em Desenvolvimento de Sistemas.
 
-O **NIVIC** é uma aplicação web de gerenciamento financeiro pessoal desenvolvida para auxiliar usuários no controle de suas movimentações financeiras. O sistema permite registrar receitas, despesas e metas, oferecendo uma visão centralizada das informações financeiras.
+## Arquitetura e tecnologias
 
-## 📌 Sobre o projeto
+O sistema possui três partes:
 
-O projeto foi desenvolvido como parte do Projeto Final Interdisciplinar do curso Técnico em Desenvolvimento de Sistemas, integrando conhecimentos de Programação Web e Banco de Dados.
+- **Front-end:** HTML5, CSS3 e JavaScript.
+- **Back-end:** Java 17, Spring Boot e API REST.
+- **Banco de dados:** PostgreSQL, acessado por JDBC/JdbcTemplate.
 
-A aplicação utiliza uma arquitetura composta por três camadas principais:
+Também são utilizados Maven para dependências e JWT para autenticação.
 
-- **Front-end:** interface responsável pela interação com o usuário.
-- **Back-end:** API responsável pelo processamento das requisições e regras de negócio.
-- **Banco de dados:** armazenamento persistente das informações.
+## Funcionalidades
 
-## 🚀 Funcionalidades
+- Cadastro e autenticação de usuários.
+- Consulta do perfil e gerenciamento da foto.
+- Cadastro, consulta, edição e exclusão de receitas.
+- Cadastro, consulta, edição e exclusão de despesas.
+- Cadastro, consulta, edição e exclusão de metas financeiras.
+- Dashboard com resumo financeiro.
 
-### Autenticação e usuários
-- Cadastro de usuários.
-- Login com autenticação JWT.
-- Gerenciamento de informações da conta.
-- Foto de perfil.
+## Modelo de dados
 
-### Receitas
-- Cadastro de receitas.
-- Consulta de registros.
-- Atualização de informações.
-- Exclusão de registros.
-- Classificação por tipo.
+O banco PostgreSQL possui quatro tabelas principais:
 
-### Despesas
-- Cadastro de despesas.
-- Consulta de registros.
-- Atualização de informações.
-- Exclusão de registros.
-- Classificação por categoria.
-
-### Metas financeiras
-- Criação de metas.
-- Definição de valores objetivos.
-- Acompanhamento do valor acumulado.
-- Definição de prazos.
-- Atualização e exclusão de metas.
-
-### Dashboard
-- Visualização do resumo financeiro.
-- Cálculo de saldo.
-- Acompanhamento de receitas e despesas.
-- Visualização de movimentações.
-- Acompanhamento das metas.
-
-## 🛠️ Tecnologias utilizadas
-
-| Tecnologia | Aplicação |
+| Tabela | Campos principais |
 |---|---|
-| HTML5 | Estrutura das páginas |
-| CSS3 | Estilização e responsividade |
-| JavaScript | Interatividade e integração com a API |
-| Java 17 | Desenvolvimento do back-end |
-| Spring Boot 3.5.16 | Framework da API |
-| Maven | Gerenciamento de dependências |
-| PostgreSQL | Banco de dados relacional |
-| JDBC / JdbcTemplate | Comunicação com o banco |
-| JWT | Autenticação |
-| Git e GitHub | Versionamento |
-| Render | Hospedagem da aplicação |
+| `usuarios` | id, nome, email, senha, foto_perfil |
+| `receitas` | id, descricao, valor, tipo, data, usuario_id |
+| `despesas` | id, descricao, valor, categoria, data, usuario_id |
+| `metas` | id, nome, valor_objetivo, valor_atual, data_limite, usuario_id |
 
-## 🗄️ Estrutura do banco de dados
-
-O banco de dados utiliza PostgreSQL e possui quatro tabelas principais:
-
-| Tabela | Finalidade |
-|---|---|
-| `usuarios` | Armazenamento dos dados dos usuários |
-| `receitas` | Registro das entradas financeiras |
-| `despesas` | Registro das saídas financeiras |
-| `metas` | Armazenamento dos objetivos financeiros |
-
-### Relacionamentos
+Relacionamentos (1:N):
 
 - `usuarios.id` → `receitas.usuario_id`
 - `usuarios.id` → `despesas.usuario_id`
 - `usuarios.id` → `metas.usuario_id`
 
-Os relacionamentos utilizam chaves primárias (PK) e chaves estrangeiras (FK), garantindo a associação dos registros aos respectivos usuários.
+O script de criação está em `backend/banco.sql`. A migração de foto de perfil está em `backend/migrations/001_foto_perfil_postgresql.sql`.
 
-O script de criação das tabelas está disponível em:
-
-`backend/banco.sql`
-
-## 🏗️ Arquitetura
-
-O funcionamento do NIVIC segue o seguinte fluxo:
-
-```text
-       USUÁRIO
-          |
-          v
-      FRONT-END
-   HTML / CSS / JS
-          |
-     Requisições HTTP
-          |
-          v
-       BACK-END
-   Java / Spring Boot
-          |
-     JDBC / SQL
-          |
-          v
-      POSTGRESQL
-          |
-     Persistência
-          |
-          v
-    Resposta da API
-          |
-          v
-      FRONT-END
-```
-
-O front-end envia requisições HTTP para a API. O back-end recebe os dados, realiza as validações necessárias e executa as operações no banco de dados. Em seguida, retorna uma resposta para a interface.
-
-## 📂 Organização do projeto
+## Estrutura do repositório
 
 ```text
 NIVIC-WEB/
-│
 ├── backend/
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/
-│   │   │   │   └── com/nivic/
-│   │   │   │       ├── controller/
-│   │   │   │       ├── dto/
-│   │   │   │       ├── security/
-│   │   │   │       └── ...
-│   │   │   └── resources/
-│   │   └── test/
-│   │
+│   ├── src/main/java/com/nivic/
+│   │   ├── controller/
+│   │   ├── dto/
+│   │   ├── security/
+│   │   └── service/
+│   ├── src/main/resources/
+│   ├── migrations/
 │   ├── banco.sql
 │   ├── pom.xml
 │   └── Dockerfile
-│
 ├── frontend/
 │   ├── index.html
 │   ├── styles.css
 │   ├── script.js
 │   ├── privacidade.html
 │   └── termos.html
-│
 └── README.md
 ```
 
-*Estrutura ilustrativa dos principais diretórios e arquivos.*
+## Configuração local
 
-## ⚙️ Requisitos para execução
+Requisitos: Java JDK 17, Maven, PostgreSQL, Git e navegador atualizado.
 
-Antes de executar o projeto, é necessário possuir:
+1. Clone o repositório:
+   ```bash
+   git clone https://github.com/FA1Y4Z/NIVIC-WEB.git
+   cd NIVIC-WEB
+   ```
+2. Crie o banco PostgreSQL `nivic` e execute:
+   ```bash
+   psql -U postgres -d nivic -f backend/banco.sql
+   ```
+3. Configure as variáveis de ambiente. Exemplo para Linux/macOS:
+   ```bash
+   export DB_URL="jdbc:postgresql://localhost:5432/nivic"
+   export DB_USERNAME="postgres"
+   export DB_PASSWORD="SUA_SENHA"
+   export JWT_SECRET="UMA_CHAVE_SECRETA_COM_PELO_MENOS_32_CARACTERES"
+   ```
+   O valor real de `JWT_SECRET` deve ser privado e não deve ser enviado ao Git.
+4. Inicie o back-end:
+   ```bash
+   cd backend
+   mvn clean package
+   java -jar target/nivic-1.0.0.jar
+   ```
+5. Sirva a pasta `frontend` por um servidor HTTP local. A API local utiliza a porta 8080, salvo configuração diferente.
 
-- Java JDK 17.
-- Apache Maven.
-- PostgreSQL.
-- Git.
-- Navegador atualizado.
+A configuração de exemplo em `src/main/resources/application.properties.example` usa o mesmo PostgreSQL do script SQL. A aplicação lê `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`; a autenticação também exige `JWT_SECRET`.
 
-## 💻 Instalação e execução
+## Endpoints da API
 
-### 1. Clonar o repositório
+Os endpoints abaixo foram conferidos nos controllers do projeto. Exceto cadastro e login, as rotas da API passam pelo filtro JWT e exigem o cabeçalho `Authorization: Bearer <token>`.
 
-```bash
-git clone https://github.com/FA1Y4Z/NIVIC-WEB.git
+| Método | Endpoint | Descrição |
+|---|---|---|
+| POST | `/api/auth/login` | Autenticar e obter token |
+| GET | `/api/auth/me` | Consultar dados da autenticação atual |
+| POST | `/api/usuarios` | Cadastrar usuário |
+| GET | `/api/usuarios/me` | Consultar perfil do usuário |
+| POST | `/api/usuarios/me/avatar` | Atualizar foto de perfil |
+| DELETE | `/api/usuarios/me/avatar` | Remover foto de perfil |
+| GET | `/api/receitas` | Listar receitas do usuário |
+| GET | `/api/receitas/{id}` | Consultar uma receita |
+| POST | `/api/receitas` | Cadastrar receita |
+| PUT | `/api/receitas/{id}` | Atualizar receita |
+| DELETE | `/api/receitas/{id}` | Excluir receita |
+| GET | `/api/despesas` | Listar despesas do usuário |
+| GET | `/api/despesas/{id}` | Consultar uma despesa |
+| POST | `/api/despesas` | Cadastrar despesa |
+| PUT | `/api/despesas/{id}` | Atualizar despesa |
+| DELETE | `/api/despesas/{id}` | Excluir despesa |
+| GET | `/api/metas` | Listar metas do usuário |
+| GET | `/api/metas/{id}` | Consultar uma meta |
+| POST | `/api/metas` | Cadastrar meta |
+| PUT | `/api/metas/{id}` | Atualizar meta |
+| DELETE | `/api/metas/{id}` | Excluir meta |
+| GET | `/api` | Verificar resposta básica da API |
+| GET | `/api/database` | Verificar conexão e listar tabelas PostgreSQL |
 
-cd NIVIC-WEB
-```
+## Segurança e validações observadas no código
 
-### 2. Configurar o banco de dados
+- Senhas são armazenadas usando BCrypt.
+- O token JWT tem validade configurada de uma hora.
+- Receitas, despesas e metas são consultadas e alteradas considerando o identificador do usuário autenticado.
+- DTOs validam campos obrigatórios, tamanhos e valores monetários.
+- O endpoint de foto valida formato e tamanho da imagem.
 
-Crie um banco de dados PostgreSQL e execute o script:
+## Testes
 
-```bash
-psql -U postgres -d nivic -f backend/banco.sql
-```
+O repositório contém dependência de testes do Spring Boot, mas a presença da dependência não comprova a execução de testes. Os testes de CRUD, autenticação, validação, persistência e isolamento entre usuários ainda precisam ser executados e registrados com evidências (requisições e respostas, além de consultas ao banco). **Não declarar os testes como aprovados antes de executá-los.**
 
-O script cria as tabelas necessárias caso ainda não existam.
-
-### 3. Configurar as variáveis de ambiente
-
-Configure as credenciais de conexão com o banco:
-
-```bash
-export DB_URL="jdbc:postgresql://localhost:5432/nivic"
-export DB_USERNAME="postgres"
-export DB_PASSWORD="SUA_SENHA"
-```
-
-Configure também as demais variáveis exigidas pelo projeto, incluindo a chave secreta JWT, conforme a configuração do back-end.
-
-Não compartilhe senhas, tokens ou chaves secretas no GitHub.
-
-### 4. Executar o back-end
-
-```bash
-cd backend
-
-mvn clean package
-
-java -jar target/nivic-1.0.0.jar
-```
-
-A API será disponibilizada na porta 8080, conforme a configuração local.
-
-### 5. Executar o front-end
-
-O front-end pode ser servido por um servidor HTTP local, como a extensão Live Server do Visual Studio Code.
-
-A API local utiliza a porta 8080.
-
-## 🌐 Endereços da aplicação
+## Hospedagem
 
 - Front-end: https://nivic.onrender.com/
 - Back-end: https://nivic-web.onrender.com/
 - Repositório: https://github.com/FA1Y4Z/NIVIC-WEB
 
-*Os endereços de hospedagem estão sujeitos à disponibilidade dos serviços.*
+A disponibilidade dos serviços hospedados pode variar.
 
-## 🔌 API REST
+## Equipe e finalidade
 
-A API disponibiliza endpoints para autenticação, usuários e gerenciamento financeiro.
-
-| Método | Endpoint | Finalidade |
-|---|---|---|
-| POST | `/api/auth/login` | Autenticação |
-| POST | `/api/usuarios` | Cadastro de usuário |
-| GET | `/api/usuarios/me` | Consulta do usuário autenticado |
-| GET | `/api/receitas` | Listagem de receitas |
-| POST | `/api/receitas` | Cadastro de receita |
-| PUT | `/api/receitas/{id}` | Atualização de receita |
-| DELETE | `/api/receitas/{id}` | Exclusão de receita |
-| GET | `/api/despesas` | Listagem de despesas |
-| POST | `/api/despesas` | Cadastro de despesa |
-| PUT | `/api/despesas/{id}` | Atualização de despesa |
-| DELETE | `/api/despesas/{id}` | Exclusão de despesa |
-| GET | `/api/metas` | Listagem de metas |
-| POST | `/api/metas` | Cadastro de meta |
-| PUT | `/api/metas/{id}` | Atualização de meta |
-| DELETE | `/api/metas/{id}` | Exclusão de meta |
-| GET | `/api` | Verificação de funcionamento da API |
-
-As operações de gerenciamento utilizam autenticação por token JWT.
-
-## 🧪 Testes
-
-Os testes devem verificar:
-
-- Cadastro e autenticação de usuários.
-- Inserção de receitas, despesas e metas.
-- Consulta dos registros cadastrados.
-- Atualização dos dados.
-- Exclusão dos registros.
-- Validação dos campos obrigatórios.
-- Persistência das informações no PostgreSQL.
-- Isolamento dos registros entre usuários.
-
-As operações podem ser verificadas utilizando Postman ou outra ferramenta de requisições HTTP, além da própria interface web.
-
-## 👥 Equipe
-
-**Desenvolvimento:** equipe NIVIC.
-
-**Instituição:** ETEC.
-
-**Curso:** Técnico em Desenvolvimento de Sistemas.
-
-**Disciplinas:** Programação Web II e Banco de Dados II.
-
-## 📄 Licença
-
-Projeto desenvolvido para fins educacionais, como parte das atividades do curso Técnico em Desenvolvimento de Sistemas.
+Projeto educacional do curso Técnico em Desenvolvimento de Sistemas — ETEC. Desenvolvido para fins acadêmicos.
