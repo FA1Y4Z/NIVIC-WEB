@@ -18,14 +18,18 @@ public class DatabaseController {
 
     @GetMapping("/api/database")
     public Map<String, Object> verificarBanco() {
-
         String banco = jdbcTemplate.queryForObject(
-                "SELECT DATABASE()",
+                "SELECT current_database()",
                 String.class
         );
 
         List<String> tabelas = jdbcTemplate.queryForList(
-                "SHOW TABLES",
+                """
+                SELECT tablename
+                FROM pg_catalog.pg_tables
+                WHERE schemaname = 'public'
+                ORDER BY tablename
+                """,
                 String.class
         );
 
