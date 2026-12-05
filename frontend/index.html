@@ -143,7 +143,7 @@
   </section>
 
   <section id="application" class="hide app">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <button type="button" class="logo home-brand" id="homeBrand" aria-label="Voltar ao dashboard"><b>◈</b> NIVIC</button>
       <small>MENU PRINCIPAL</small>
       <nav aria-label="Navegação principal">
@@ -156,8 +156,9 @@
       <button type="button" id="logout" class="logout">⇥　Sair da conta</button>
       <small class="side-note">● Seus dados estão vinculados à sua conta</small>
     </aside>
+    <div id="menuBackdrop" class="menu-backdrop"></div>
     <main>
-      <header><div><small>SISTEMA DE ORGANIZAÇÃO FINANCEIRA</small><h1 id="title">Dashboard financeiro</h1></div><div class="user"><span id="avatar" aria-hidden="true">U</span><b id="userName">Usuário</b></div></header>
+      <header><button type="button" id="menuToggle" class="menu-toggle" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button><div><small>SISTEMA DE ORGANIZAÇÃO FINANCEIRA</small><h1 id="title">Dashboard financeiro</h1></div><div class="user"><span id="avatar" aria-hidden="true">U</span><b id="userName">Usuário</b></div></header>
       <div id="content" class="content"></div>
       <footer class="app-footer"><a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a><a href="termos.html" target="_blank" rel="noopener">Termos de uso</a><span>© <span id="appYear"></span> NIVIC</span></footer>
     </main>

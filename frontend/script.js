@@ -139,6 +139,7 @@ async function api(path, options = {}) {
 }
 
 function clearSession() {
+    setMenu(false);
     token = null;
     me = null;
     searchTerm = '';
@@ -237,6 +238,21 @@ $('#auth').addEventListener('click', (event) => {
 
 
 $('#homeBrand').addEventListener('click', () => go('dashboard'));
+
+// Menu lateral no celular
+function setMenu(open) {
+    $('#application').classList.toggle('menu-open', open);
+    $('#menuToggle').setAttribute('aria-expanded', String(open));
+}
+
+$('#menuToggle').addEventListener('click', () => {
+    setMenu(true);
+    $('#sidebar [data-page].selected')?.focus();
+});
+$('#menuBackdrop').addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setMenu(false);
+});
 
 function avatarMarkup(user, className = 'avatar-image') {
     if (user?.foto_perfil) {
@@ -402,6 +418,8 @@ all('[data-page]').forEach(button => {
 });
 
 function go(p) {
+    setMenu(false);
+
     if (p !== page) searchTerm = '';
 
     page = p;
