@@ -14,6 +14,8 @@ const API_URL = (() => {
 })();
 
 const TOKEN_KEY = 'nivic_token';
+const PAGE_KEY = 'nivic_page';
+const PAGES = ['dashboard', 'receitas', 'despesas', 'metas', 'conta'];
 
 const $ = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
@@ -145,6 +147,7 @@ function clearSession() {
     searchTerm = '';
 
     sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(PAGE_KEY);
 
     store = {
         receitas: [],
@@ -153,7 +156,12 @@ function clearSession() {
     };
 }
 
+function endRestoring() {
+    document.documentElement.classList.remove('restoring');
+}
+
 function showLanding() {
+    endRestoring();
     $('#landing').classList.remove('hide');
     $('#auth').classList.add('hide');
     $('#application').classList.add('hide');
@@ -162,6 +170,8 @@ function showLanding() {
 }
 
 function auth(mode) {
+    endRestoring();
+
     const login = mode === 'login';
 
     $('#landing').classList.add('hide');
@@ -186,7 +196,9 @@ function auth(mode) {
     window.scrollTo(0, 0);
 }
 
-function enter(user) {
+function enter(user, startPage = 'dashboard') {
+    endRestoring();
+
     me = user;
 
     const name = String(me?.nome || '').trim() || 'Usuário';
@@ -198,7 +210,7 @@ function enter(user) {
     $('#userName').textContent = name;
     renderAvatar();
 
-    go('dashboard');
+    go(startPage);
 }
 
 $('#switch').addEventListener('click', (event) => {
@@ -423,6 +435,7 @@ function go(p) {
     if (p !== page) searchTerm = '';
 
     page = p;
+    sessionStorage.setItem(PAGE_KEY, p);
 
     const names = {
         dashboard: 'Dashboard financeiro',
@@ -1468,8 +1481,10 @@ async function initialize() {
     }
 
     try {
+        const saved = sessionStorage.getItem(PAGE_KEY);
+
         await loadUserAndData();
-        enter(me);
+        enter(me, PAGES.includes(saved) ? saved : 'dashboard');
     } catch (error) {
         // Em erro 401, api() já encerra a sessão. Nos demais, o token é mantido.
         auth('login');

@@ -11,8 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Com sessão salva, esconde a página inicial antes de ela ser desenhada
+    try {
+      if (sessionStorage.getItem('nivic_token')) document.documentElement.classList.add('restoring');
+    } catch (e) {}
+  </script>
 </head>
 <body>
+  <div class="restore-screen" role="status">Carregando…</div>
   <section id="landing" class="landing">
     <nav class="site-nav">
       <a class="brand" href="#inicio" aria-label="NIVIC início"><span class="brand-mark">◈</span> NIVIC</a>

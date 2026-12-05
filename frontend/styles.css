@@ -2281,3 +2281,8 @@ button:disabled {
     .data td[data-label]::before { content: attr(data-label); font-weight: 700; }
     .data td:last-child { justify-content: flex-end; }
 }
+
+/* Tela exibida enquanto a sessão é restaurada */
+.restore-screen { display: none; }
+.restoring .restore-screen { display: grid; place-items: center; min-height: 100vh; color: #5f7882; }
+.restoring #landing { display: none; }
