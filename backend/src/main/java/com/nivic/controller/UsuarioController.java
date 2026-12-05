@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,13 @@ public class UsuarioController {
                 INSERT INTO usuarios (nome, email, senha)
                 VALUES (?, ?, ?)
                 """;
+
+        // O BCrypt aceita no máximo 72 bytes (acentos contam mais de um)
+        if (dados.getSenha().getBytes(StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of(
+                    "erro", "A senha é muito longa."
+            ));
+        }
 
         String senhaHash = senhaService.criptografar(
                 dados.getSenha()
@@ -79,15 +87,9 @@ public class UsuarioController {
         Integer usuarioId = (Integer) request.getAttribute("usuarioId");
         String foto = dados.get("fotoPerfil");
 
-        if (foto == null || !foto.matches("^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$")) {
+        if (foto == null || foto.length() > 2_800_000 || !foto.matches("^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$")) {
             return ResponseEntity.badRequest().body(Map.of(
-                    "erro", "Imagem inválida. Envie PNG, JPG ou WebP."
-            ));
-        }
-
-        if (foto.length() > 2_800_000) {
-            return ResponseEntity.badRequest().body(Map.of(
-                    "erro", "A imagem deve ter no máximo 2 MB."
+                    "erro", "Imagem inválida. Envie PNG, JPG ou WebP de até 2 MB."
             ));
         }
 

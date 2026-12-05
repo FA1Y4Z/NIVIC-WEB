@@ -2222,3 +2222,19 @@ button:disabled {
 .profile-photo-actions { display: flex; flex-wrap: wrap; gap: 9px; }
 .profile-photo-card > small { font-size: 10px; }
 .profile-photo-card .error { margin: 0; }
+
+/* Celular: menu em várias linhas e lançamentos em cartões */
+@media (max-width: 760px) {
+    .sidebar nav { flex-wrap: wrap; overflow-x: visible; }
+}
+
+@media (max-width: 650px) {
+    .data { display: block; min-width: 0; }
+    .data thead { display: none; }
+    .data tbody, .data tr, .data td { display: block; }
+    .data tr.hide { display: none; }
+    .data tr { padding: 10px 0; border-top: 1px solid #edf2f4; }
+    .data td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 16px; border: 0; overflow-wrap: anywhere; }
+    .data td[data-label]::before { content: attr(data-label); font-weight: 700; }
+    .data td:last-child { justify-content: flex-end; }
+}

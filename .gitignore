@@ -10,4 +10,7 @@ application-local.properties
 
 # Sistema operacional
 .DS_Store
+
+# Logs
+*.log
 src/main/resources/application.properties

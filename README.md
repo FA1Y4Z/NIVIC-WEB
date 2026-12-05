@@ -123,7 +123,6 @@ Os endpoints abaixo foram conferidos nos controllers do projeto. Exceto cadastro
 | PUT | `/api/metas/{id}` | Atualizar meta |
 | DELETE | `/api/metas/{id}` | Excluir meta |
 | GET | `/api` | Verificar resposta básica da API |
-| GET | `/api/database` | Verificar conexão e listar tabelas PostgreSQL |
 
 ## Segurança e validações observadas no código
 

@@ -457,7 +457,7 @@ function pct(goal) {
 
     if (target <= 0) return 0;
 
-    return Math.max(0, Math.min(100, Math.round((current / target) * 100)));
+    return Math.max(0, Math.min(100, Math.floor((current * 100) / target + 1e-9)));
 }
 
 function destroyDashboardCharts() {
@@ -512,15 +512,19 @@ function getCategoryData() {
     const categories = {};
 
     store.despesas.forEach(item => {
-        const category = item.categoria || 'Sem categoria';
+        const label = String(item.categoria || '').trim() || 'Sem categoria';
+        // Agrupa ignorando acentos e maiúsculas
+        const key = normalize(label);
 
-        categories[category] =
-            (categories[category] || 0) + Number(item.valor || 0);
+        categories[key] ??= { label, total: 0 };
+        categories[key].total += Number(item.valor || 0);
     });
 
+    const groups = Object.values(categories);
+
     return {
-        labels: Object.keys(categories),
-        values: Object.values(categories)
+        labels: groups.map(group => group.label),
+        values: groups.map(group => group.total)
     };
 }
 
@@ -827,11 +831,11 @@ function list(type) {
                                 <tr data-q="${esc(
                                     normalize(`${item.id} ${item.descricao} ${detail || ''}`)
                                 )}">
-                                    <td>#${item.id}</td>
-                                    <td>${esc(item.descricao)}</td>
-                                    <td>${esc(detail || '—')}</td>
-                                    <td><b>${brl(item.valor)}</b></td>
-                                    <td>${fmt(item.data)}</td>
+                                    <td data-label="ID">#${item.id}</td>
+                                    <td data-label="Descrição">${esc(item.descricao)}</td>
+                                    <td data-label="${income ? 'Tipo' : 'Categoria'}">${esc(detail || '—')}</td>
+                                    <td data-label="Valor"><b>${brl(item.valor)}</b></td>
+                                    <td data-label="Data">${fmt(item.data)}</td>
                                     <td>
                                         <button class="action" data-edit="${item.id}" data-type="${type}">
                                             Editar
@@ -1049,6 +1053,7 @@ function openModal(type, item = null) {
                 <input
                     id="f-nome"
                     name="nome"
+                    maxlength="100"
                     required
                     value="${esc(item?.nome || '')}"
                     placeholder="Ex.: Viagem dos sonhos"
@@ -1061,6 +1066,7 @@ function openModal(type, item = null) {
                     id="f-valor"
                     name="valor"
                     type="number"
+                    max="99999999.99"
                     min="0.01"
                     step="0.01"
                     required
@@ -1074,6 +1080,7 @@ function openModal(type, item = null) {
                     id="f-acumulado"
                     name="acumulado"
                     type="number"
+                    max="99999999.99"
                     min="0"
                     step="0.01"
                     required
@@ -1099,6 +1106,7 @@ function openModal(type, item = null) {
                 <input
                     id="f-descricao"
                     name="descricao"
+                    maxlength="150"
                     required
                     value="${esc(item?.descricao || '')}"
                     placeholder="Descrição do lançamento"
@@ -1111,6 +1119,7 @@ function openModal(type, item = null) {
                     id="f-valor"
                     name="valor"
                     type="number"
+                    max="99999999.99"
                     min="0.01"
                     step="0.01"
                     required
@@ -1123,10 +1132,20 @@ function openModal(type, item = null) {
                 <input
                     id="f-detalhe"
                     name="${income ? 'tipo' : 'categoria'}"
+                    maxlength="50"
+                    list="f-sugestoes"
                     required
                     value="${esc(income ? item?.tipo || '' : item?.categoria || '')}"
                     placeholder="${income ? 'Ex.: Salário, freelance...' : 'Ex.: Alimentação, transporte...'}"
                 >
+                <datalist id="f-sugestoes">
+                    ${[...new Set([
+                        ...(income
+                            ? ['Salário', 'Freelance', 'Outros']
+                            : ['Alimentação', 'Moradia', 'Transporte', 'Saúde', 'Lazer', 'Outros']),
+                        ...store[type].map(entry => (income ? entry.tipo : entry.categoria))
+                    ])].map(option => `<option value="${esc(option)}"></option>`).join('')}
+                </datalist>
             </div>
 
             <div class="field">
@@ -1434,9 +1453,9 @@ async function initialize() {
         await loadUserAndData();
         enter(me);
     } catch (error) {
-        clearSession();
+        // Em erro 401, api() já encerra a sessão. Nos demais, o token é mantido.
         auth('login');
-        notify(error.message);
+        notify(token ? `${error.message} Recarregue a página.` : error.message);
     }
 }
 

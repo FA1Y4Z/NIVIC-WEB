@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -21,6 +23,18 @@ public class AuthController {
     private final JdbcTemplate jdbcTemplate;
     private final SenhaService senhaService;
     private final JwtService jwtService;
+
+    private static final int MAX_FALHAS = 5;
+    private static final long JANELA_MS = 15 * 60 * 1000L;
+
+    // Falhas de login por e-mail, em memória (zera ao reiniciar o servidor)
+    private final Map<String, Falhas> falhas = new ConcurrentHashMap<>();
+
+    private record Falhas(int total, long inicio) {
+        boolean expirou(long agora) {
+            return agora - inicio > JANELA_MS;
+        }
+    }
 
     public AuthController(
             JdbcTemplate jdbcTemplate,
@@ -34,6 +48,18 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody LoginDTO dados) {
 
+        String chave = dados.getEmail().toLowerCase(Locale.ROOT);
+        long agora = System.currentTimeMillis();
+        falhas.values().removeIf(f -> f.expirou(agora));
+
+        Falhas anteriores = falhas.get(chave);
+
+        if (anteriores != null && anteriores.total() >= MAX_FALHAS) {
+            return ResponseEntity
+                    .status(HttpStatus.TOO_MANY_REQUESTS)
+                    .body(Map.of("erro", "Muitas tentativas. Aguarde 15 minutos."));
+        }
+
         String sql = """
                 SELECT id, nome, email, senha
                 FROM usuarios
@@ -44,6 +70,7 @@ public class AuthController {
                 jdbcTemplate.queryForList(sql, dados.getEmail());
 
         if (usuarios.isEmpty()) {
+            registrarFalha(chave, agora);
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("erro", "E-mail ou senha inválidos."));
@@ -54,10 +81,13 @@ public class AuthController {
         String senhaHash = (String) usuario.get("senha");
 
         if (!senhaService.verificar(dados.getSenha(), senhaHash)) {
+            registrarFalha(chave, agora);
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("erro", "E-mail ou senha inválidos."));
         }
+
+        falhas.remove(chave);
 
         int id = ((Number) usuario.get("id")).intValue();
 
@@ -76,6 +106,11 @@ public class AuthController {
                 )
         ));
 
+    }
+
+    private void registrarFalha(String chave, long agora) {
+        falhas.merge(chave, new Falhas(1, agora),
+                (atual, nova) -> new Falhas(atual.total() + 1, atual.inicio()));
     }
 
     @GetMapping("/me")
