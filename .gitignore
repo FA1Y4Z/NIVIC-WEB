@@ -14,3 +14,4 @@ application-local.properties
 # Logs
 *.log
 src/main/resources/application.properties
+frontend/.vscode/
